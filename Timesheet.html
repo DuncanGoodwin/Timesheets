@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Timesheet Tracker</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    select, input { margin: 5px; }
+    table, th, td { border: 1px solid black; border-collapse: collapse; padding: 5px; }
+    table { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h2>Timesheet Entry</h2>
+  <label>Date: <input type="date" id="dateInput"></label>
+  <label>Company:
+    <select id="companySelect">
+      <option>Company A</option>
+      <option>Company B</option>
+      <option>Company C</option>
+      <option>Company D</option>
+      <option>Company E</option>
+    </select>
+  </label>
+  <label>Activity:
+    <select id="activitySelect">
+      <option>Design</option>
+      <option>Development</option>
+      <option>Testing</option>
+      <option>Meeting</option>
+      <option>Documentation</option>
+    </select>
+  </label>
+  <label>Hours: <input type="number" id="hoursInput" min="0" step="0.5"></label>
+  <button onclick="addEntry()">Add Entry</button>
+
+  <h3>Daily Summary</h3>
+  <ul id="dailySummary"></ul>
+
+  <h3>Monthly Summary</h3>
+  <table id="monthlySummary">
+    <thead>
+      <tr>
+        <th>Company</th>
+        <th>Design</th>
+        <th>Development</th>
+        <th>Testing</th>
+        <th>Meeting</th>
+        <th>Documentation</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const entries = [
+      { date: '2025-11-01', company: 'Company A', activity: 'Design', hours: 2 },
+      { date: '2025-11-01', company: 'Company B', activity: 'Development', hours: 3 },
+      { date: '2025-11-02', company: 'Company A', activity: 'Testing', hours: 4 },
+      { date: '2025-11-03', company: 'Company C', activity: 'Meeting', hours: 1 },
+      { date: '2025-11-04', company: 'Company D', activity: 'Documentation', hours: 2 }
+    ];
+
+    function addEntry() {
+      const date = document.getElementById('dateInput').value;
+      const company = document.getElementById('companySelect').value;
+      const activity = document.getElementById('activitySelect').value;
+      const hours = parseFloat(document.getElementById('hoursInput').value);
+      if (date && company && activity && !isNaN(hours)) {
+        entries.push({ date, company, activity, hours });
+        updateSummaries();
+      }
+    }
+
+    function updateSummaries() {
+      const daily = {};
+      const monthly = {};
+
+      entries.forEach(({ date, company, activity, hours }) => {
+        daily[date] = (daily[date] || 0) + hours;
+
+        if (!monthly[company]) monthly[company] = {};
+        monthly[company][activity] = (monthly[company][activity] || 0) + hours;
+      });
+
+      const dailyList = document.getElementById('dailySummary');
+      dailyList.innerHTML = '';
+      Object.entries(daily).forEach(([date, hours]) => {
+        const li = document.createElement('li');
+        li.textContent = `${date}: ${hours} hours`;
+        dailyList.appendChild(li);
+      });
+
+      const tbody = document.getElementById('monthlySummary').querySelector('tbody');
+      tbody.innerHTML = '';
+      ['Company A','Company B','Company C','Company D','Company E'].forEach(company => {
+        const row = document.createElement('tr');
+        const tdCompany = document.createElement('td');
+        tdCompany.textContent = company;
+        row.appendChild(tdCompany);
+        ['Design','Development','Testing','Meeting','Documentation'].forEach(activity => {
+          const td = document.createElement('td');
+          td.textContent = (monthly[company]?.[activity] || 0).toFixed(1);
+          row.appendChild(td);
+        });
+        tbody.appendChild(row);
+      });
+    }
+
+    updateSummaries();
+  </script>
+</body>
+</html>
